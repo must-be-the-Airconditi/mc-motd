@@ -6,6 +6,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- CLI 支持在图片终端里显示服务器图标：`--image[=kitty|iterm|none]`（默认自动检测），没有图标或终端不支持时静默跳过
+
 ## [cli-v1.6.0] - 2026-11-28
 
 ### Added

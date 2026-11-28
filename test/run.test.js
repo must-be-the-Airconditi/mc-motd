@@ -354,3 +354,28 @@ test('FrameReader 拒绝超长长度前缀，不无限攒缓冲（Bug 1 回归�
     await close(server);
   }
 });
+
+/* ------------------------------------------------------------ 终端图片 */
+
+test('CLI 在 kitty 里输出图标转义（MC_MOTD_IMAGE=kitty）', async () => {
+  const { spawn } = require('node:child_process');
+  const path = require('node:path');
+  const mock = createMockServer({});
+  const port = await listen(mock);
+  try {
+    const out = await new Promise((resolve, reject) => {
+      const child = spawn(process.execPath, [path.join(__dirname, '..', 'motd.js'), `127.0.0.1:${port}`, '--no-color'], {
+        env: { ...process.env, MC_MOTD_IMAGE: 'kitty' },
+      });
+      let buf = '';
+      child.stdout.on('data', (d) => { buf += d.toString('utf8'); });
+      child.once('error', reject);
+      child.once('close', () => resolve(buf));
+    });
+    assert.match(out, /\x1b_Ga=T,f=100/);
+    assert.match(out, /m=0;/);
+    assert.match(out, /m=1;/);
+  } finally {
+    await close(mock);
+  }
+});

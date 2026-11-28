@@ -144,6 +144,8 @@ mc-motd 1.6.0 — 看 Minecraft Java / 基岩版服务器的 MOTD
   --no-srv         不解析 SRV 记录
   --no-legacy      现代协议失败时不回退旧版 Ping
   --no-color       关闭颜色（也支持 NO_COLOR 环境变量）
+  --image[=proto]  在支持图片的终端显示服务器图标（kitty / iterm / none，默认自动检测）
+  --no-image       不显示图标
   --lang <zh|en>   输出语言，默认跟随系统
   --web            启动网页版
   --port <n>       网页端口，默认 8720

@@ -40,6 +40,8 @@ const TEXT = {
   --no-srv         不解析 SRV 记录
   --no-legacy      现代协议失败时不回退旧版 Ping
   --no-color       关闭颜色（也支持 NO_COLOR 环境变量）
+  --image[=proto]  在支持图片的终端显示服务器图标（kitty / iterm / none，默认自动检测）
+  --no-image       不显示图标
   --lang <zh|en>   输出语言，默认跟随系统
   --web            启动网页版
   --port <n>       网页端口，默认 8720
@@ -88,6 +90,8 @@ Options:
   --no-srv         skip SRV lookup
   --no-legacy      don't fall back to the legacy ping
   --no-color       disable colors (also honors NO_COLOR)
+  --image[=proto]  show the server icon in image-capable terminals (kitty / iterm / none, auto by default)
+  --no-image       never show the icon
   --lang <zh|en>   output language, defaults to the system locale
   --web            start the web UI
   --port <n>       web UI port, default 8720
@@ -152,6 +156,7 @@ function parseArgs(argv) {
     legacy: true,
     bedrock: false,
     color: !process.env.NO_COLOR,
+    image: process.env.MC_MOTD_IMAGE || 'auto',
     web: false,
     port: 8720,
     host: '127.0.0.1',
@@ -198,6 +203,17 @@ function parseArgs(argv) {
       case '--bedrock': options.bedrock = true; break;
       case '--no-srv': options.srv = false; break;
       case '--no-legacy': options.legacy = false; break;
+      case '--image': {
+        const next = argv[i + 1];
+        if (next && /^(kitty|iterm|iterm2|none|auto)$/i.test(next)) {
+          options.image = next.toLowerCase();
+          i += 1;
+        } else {
+          options.image = 'auto';
+        }
+        break;
+      }
+      case '--no-image': options.image = 'none'; break;
       case '--no-color': options.color = false; break;
       case '--color': options.color = true; break;
       case '--web': options.web = true; break;
@@ -315,6 +331,55 @@ function signalBars(ms) {
   return '·';
 }
 
+/* ------------------------------------------------------------ 终端图片 */
+
+const IMAGE_COLS = 8;
+const IMAGE_ROWS = 4;
+
+function detectImageProto(requested) {
+  const want = String(requested || 'auto').toLowerCase();
+  if (want === 'none' || want === 'off') return null;
+  if (want === 'kitty' || want === 'iterm' || want === 'iterm2') return want === 'iterm2' ? 'iterm' : want;
+  if (!process.stdout.isTTY) return null;
+  if (process.env.KITTY_WINDOW_ID) return 'kitty';
+  const program = process.env.TERM_PROGRAM || '';
+  if (/wezterm|ghostty|kitty/i.test(program)) return 'kitty';
+  if (/iterm/i.test(program)) return 'iterm';
+  return null;
+}
+
+function imageEscape(proto, dataUri) {
+  const comma = dataUri.indexOf(',');
+  if (comma < 0) return '';
+  const b64 = dataUri.slice(comma + 1);
+  if (!b64) return '';
+  if (proto === 'iterm') {
+    return `\x1b]1337;File=inline=1;width=${IMAGE_COLS};height=${IMAGE_ROWS};preserveAspectRatio=1:${b64}\x07`;
+  }
+  // kitty graphics protocol, 4096-byte chunks
+  const MAX = 4096;
+  const chunks = [];
+  for (let i = 0; i < b64.length; i += MAX) chunks.push(b64.slice(i, i + MAX));
+  let out = '';
+  chunks.forEach((chunk, index) => {
+    const first = index === 0;
+    const last = index === chunks.length - 1;
+    const params = [];
+    if (first) params.push('a=T', 'f=100', `c=${IMAGE_COLS}`, `r=${IMAGE_ROWS}`, 'C=1', 'q=2');
+    params.push(`m=${last ? 0 : 1}`);
+    out += `\x1b_G${params.join(',')};${chunk}\x1b\\`;
+  });
+  return out;
+}
+
+/** 在卡片上方输出图标；不支持或没有图标时返回空串 */
+function renderImageBlock(result, options) {
+  if (!result.favicon) return '';
+  const proto = detectImageProto(options.image);
+  if (!proto) return '';
+  return `${imageEscape(proto, result.favicon)}${'\n'.repeat(IMAGE_ROWS)}`;
+}
+
 /* ------------------------------------------------------------ 渲染卡片 */
 
 function renderResult(result, options) {
@@ -391,6 +456,8 @@ async function runQuery(options) {
       const result = await pingOne(address, options);
       results.push(result);
       if (!options.json) {
+        const imageBlock = renderImageBlock(result, options);
+        if (imageBlock) process.stdout.write(imageBlock);
         process.stdout.write(`${options.addresses.length > 1 ? '\n' : ''}${renderResult(result, options)}\n`);
       }
     } catch (err) {

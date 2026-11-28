@@ -144,6 +144,8 @@ Options:
   --no-srv         skip SRV lookup
   --no-legacy      don't fall back to the legacy ping
   --no-color       disable colors (also honors NO_COLOR)
+  --image[=proto]  show the server icon in image-capable terminals (kitty / iterm / none, auto by default)
+  --no-image       never show the icon
   --lang <zh|en>   output language, defaults to the system locale
   --web            start the web UI
   --port <n>       web UI port, default 8720
