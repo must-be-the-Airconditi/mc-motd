@@ -2,6 +2,10 @@ package dev.mcmotd.app
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
 import android.os.Build
 import android.view.Choreographer
 import android.view.MotionEvent
@@ -26,7 +30,7 @@ object April {
     }
 
     fun install(root: ViewGroup) {
-        root.post { run(root) }
+        root.post { run(root, root.context.applicationContext) }
     }
 
     private class Body(val view: View) {
@@ -43,7 +47,26 @@ object April {
         val y0 get() = view.top.toDouble()
     }
 
-    private fun run(root: ViewGroup) {
+    private var gx = 0.0
+    private var gy = 1100.0
+
+    private fun run(root: ViewGroup, ctx: Context) {
+        val sm = ctx.getSystemService(Context.SENSOR_SERVICE) as? SensorManager
+        val accel = sm?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
+        if (sm != null && accel != null) {
+            sm.registerListener(object : SensorEventListener {
+                override fun onSensorChanged(e: SensorEvent) {
+                    // 屏幕坐标：x 向右、y 向下；设备竖屏时 accelerometer 的 y 轴负值代表“朝下”
+                    gx = -e.values[0] * 110.0
+                    gy = -e.values[1] * 110.0
+                    val mag = kotlin.math.sqrt(e.values[0] * e.values[0] + e.values[1] * e.values[1] + e.values[2] * e.values[2])
+                    if (mag > 26) {   // 摇一摇：给所有元素一个随机冲量
+                        shake = 900.0
+                    }
+                }
+                override fun onAccuracyChanged(s: Sensor?, a: Int) {}
+            }, accel, SensorManager.SENSOR_DELAY_GAME)
+        }
         val bodies = ArrayList<Body>()
         val rnd = Random(System.nanoTime())
         collect(root, bodies, rnd)
@@ -85,10 +108,22 @@ object April {
         }
     }
 
+    private var shake = 0.0
+
     private fun step(bodies: List<Body>, vw: Double, vh: Double, dt: Double) {
+        if (shake > 0) {
+            val rnd = Random(System.nanoTime())
+            for (b in bodies) {
+                if (b.dragging) continue
+                b.vx += (rnd.nextDouble() - 0.5) * shake
+                b.vy -= rnd.nextDouble() * shake * 0.8
+            }
+            shake = 0.0
+        }
         for (b in bodies) {
             if (b.dragging) continue
-            b.vy += 1100 * dt
+            b.vx += gx * dt
+            b.vy += gy * dt
             b.x += b.vx * dt
             b.y += b.vy * dt
             if (b.x < 0) { b.x = 0.0; b.vx = abs(b.vx) * 0.55 }
