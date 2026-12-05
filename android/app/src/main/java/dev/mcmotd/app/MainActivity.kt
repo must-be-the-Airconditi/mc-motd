@@ -52,8 +52,12 @@ class MainActivity : AppCompatActivity() {
             Mode.LATTE -> { AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO); setTheme(R.style.Theme_McMotd_Latte) }
         }
         super.onCreate(savedInstanceState)
-        setContentView(buildUi())
+        val root = buildUi()
+        setContentView(root)
         showEmpty()
+        if (intent?.getBooleanExtra("april", false) == true || April.wanted(prefs)) {
+            (root as? ViewGroup)?.let { April.install(it) }
+        }
     }
 
     private fun isDark(): Boolean {
