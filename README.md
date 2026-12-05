@@ -29,7 +29,7 @@
 
 <p align="center">
   <a href="https://keepandroidopen.org">
-    <img src="assets/keep-android-open.svg" alt="Android will become a locked-down platform in September 2026 — keepandroidopen.org">
+    <img src="assets/keep-android-open.svg" alt="Android will become a locked-down platform in 2027 — keepandroidopen.org">
   </a>
 </p>
 
