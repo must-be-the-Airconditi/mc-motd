@@ -39,7 +39,7 @@
       var b = {
         el: el, x: r.left, y: r.top, w: r.width, h: r.height,
         vx: (Math.random() - 0.5) * 2.2, vy: -Math.random() * 1.2,
-        rot: 0, vr: (Math.random() - 0.5) * 0.12
+        rot: 0, vr: (Math.random() - 0.5) * 0.05
       };
       bodies.push(b);
       attachDrag(b);
@@ -70,6 +70,12 @@
         if (b.x + b.w > vw) { b.x = vw - b.w; b.vx = -Math.abs(b.vx) * 0.55; }
         if (Math.abs(b.vx) < 0.05) b.vx = 0;
         b.rot += b.vr;
+        b.vr *= 0.985;
+        var grounded = b.y + b.h > vh - 1.5 && Math.abs(b.vy) < 6;
+        if (grounded) {
+          b.vr *= 0.85;
+          b.rot += (0 - b.rot) * 0.12;   // 落地后慢慢摆正，文字恢复可读
+        }
       });
 
       // 两两碰撞（AABB 近似，按重叠较小的轴分离）
