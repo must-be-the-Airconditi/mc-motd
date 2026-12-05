@@ -1,10 +1,8 @@
 #!/bin/sh
-# 让 CLI 走 Bun（网页版仍走 Node）：用法同 motd
+# 启动器：优先用 Bun（更快、更省内存），没有 Bun 时回退 Node。
 self=$(readlink -f "$0")
 root=$(dirname "$self")/..
-for arg in "$@"; do
-    if [ "$arg" = "--web" ]; then
-        exec node "$root/motd.js" "$@"
-    fi
-done
-exec bun "$root/motd.js" "$@"
+if command -v bun >/dev/null 2>&1; then
+    exec bun "$root/motd.js" "$@"
+fi
+exec node "$root/motd.js" "$@"
