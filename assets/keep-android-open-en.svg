@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="128" viewBox="0 0 960 128" role="img" aria-label="Keep Android Open">
+  <rect x="0" y="0" width="960" height="128" rx="14" fill="#1e1e2e"/>
+  <rect x="0.75" y="0.75" width="958.5" height="126.5" rx="13.5" fill="none" stroke="#313244" stroke-width="1.5"/>
+  <g transform="translate(36 64)">
+    <circle r="34" fill="#3ddc84"/>
+    <g fill="#1e1e2e">
+      <rect x="-16" y="-8" width="32" height="22" rx="6"/>
+      <rect x="-10" y="-16" width="3" height="9" rx="1.5" transform="rotate(-25 -8 -12)"/>
+      <rect x="7" y="-16" width="3" height="9" rx="1.5" transform="rotate(25 8 -12)"/>
+      <circle cx="-6" cy="2" r="2.4" fill="#3ddc84"/>
+      <circle cx="6" cy="2" r="2.4" fill="#3ddc84"/>
+    </g>
+  </g>
+  <text x="92" y="58" font-family="Inter, 'Noto Sans', 'Noto Sans CJK SC', sans-serif" font-size="38" font-weight="700" fill="#cdd6f4">Keep Android Open</text>
+  <text x="92" y="92" font-family="Inter, 'Noto Sans', 'Noto Sans CJK SC', sans-serif" font-size="20" fill="#a6adc8">Android.s openness is being closed off by developer verification and sideload limits · keepandroidopen.org</text>
+</svg>

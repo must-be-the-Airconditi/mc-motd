@@ -24,6 +24,7 @@
   var bodies = [];
   var G = 1100;
   var dragging = null;
+  var frozen = false;
 
   function start() {
     var els = Array.prototype.slice.call(document.querySelectorAll(SELECTOR));
@@ -90,7 +91,7 @@
         b.el.style.transform = 'translate3d(' + (b.x - parseFloat(b.el.style.left)) + 'px,' +
           (b.y - parseFloat(b.el.style.top)) + 'px,0) rotate(' + b.rot.toFixed(3) + 'rad)';
       });
-      requestAnimationFrame(frame);
+      if (!frozen) requestAnimationFrame(frame);
     }
 
     function resolve(a, b) {
@@ -109,6 +110,12 @@
       }
     }
 
+    if (freezeMs > 0) {
+      frozen = true;
+      var t0 = performance.now();
+      for (var k = 1; k <= freezeMs / 16; k += 1) frame(t0 + k * 16);
+      return;
+    }
     requestAnimationFrame(frame);
   }
 
@@ -153,6 +160,7 @@
     el.addEventListener('pointercancel', end);
   }
 
+  var freezeMs = Number(params.get('t') || 0);
   var delay = forced ? 0 : 600;
   if (document.readyState === 'complete') setTimeout(start, delay);
   else window.addEventListener('load', function () { setTimeout(start, delay); });
