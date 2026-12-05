@@ -197,6 +197,9 @@ public final class App extends Application {
         if (typedProxy != null) {
             proxyField.setText(typedProxy);
         }
+        if (prefs != null && April.wanted(prefs)) {
+            April.install(root);
+        }
     }
 
     private HBox appBar() {

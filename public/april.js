@@ -22,7 +22,7 @@
   ].join(',');
 
   var bodies = [];
-  var G = 2200;
+  var G = 1100;
   var dragging = null;
 
   function start() {
@@ -115,6 +115,7 @@
   function attachDrag(b) {
     var el = b.el;
     var startX = 0, startY = 0, offX = 0, offY = 0, moved = false;
+    var lastMoveX = 0, lastMoveY = 0, lastMoveT = 0;
     el.addEventListener('pointerdown', function (ev) {
       if (ev.button !== 0) return;
       startX = ev.clientX; startY = ev.clientY;
@@ -129,9 +130,13 @@
         try { el.setPointerCapture(ev.pointerId); } catch (e) { /* 忽略 */ }
         b.el.style.zIndex = String(100 + Math.floor(Math.random() * 50));
       }
+      var now = performance.now();
+      var stepT = Math.max(8, now - (lastMoveT || now));
+      b.vx = ((ev.clientX - offX) - b.x) / stepT * 16;
+      b.vy = ((ev.clientY - offY) - b.y) / stepT * 16;
+      lastMoveT = now;
       b.x = ev.clientX - offX;
       b.y = ev.clientY - offY;
-      b.vx = 0; b.vy = 0;
       b.el.style.transform = 'translate3d(' + (b.x - parseFloat(el.style.left)) + 'px,' +
         (b.y - parseFloat(el.style.top)) + 'px,0) rotate(' + b.rot.toFixed(3) + 'rad)';
       ev.preventDefault();
@@ -139,7 +144,8 @@
     function end(ev) {
       if (dragging === b) {
         dragging = null;
-        b.vx = 0; b.vy = 0;
+        b.vx = Math.max(-90, Math.min(90, b.vx || 0));
+        b.vy = Math.max(-120, Math.min(90, b.vy || 0));
       }
       if (el.hasPointerCapture && el.hasPointerCapture(ev.pointerId)) el.releasePointerCapture(ev.pointerId);
     }

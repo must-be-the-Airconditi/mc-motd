@@ -10,6 +10,7 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.image.PixelReader;
 import javafx.scene.image.WritableImage;
+import java.util.prefs.Preferences;
 
 /** 无头渲染：查询一次然后把界面截图存成 PNG（用于 README 截图） */
 final class Shot {
@@ -51,6 +52,11 @@ final class Shot {
                 app.applyStylesheet(scene);
                 root.applyCss();
                 root.layout();
+                if (April.wanted(Preferences.userNodeForPackage(App.class))) {
+                    April.install(root);
+                    root.applyCss();
+                    root.layout();
+                }
                 WritableImage image = root.snapshot(null, null);
                 writePng(image, new File(out));
                 System.out.println("已生成 " + out);
