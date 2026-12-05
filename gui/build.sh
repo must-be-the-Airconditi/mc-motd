@@ -44,10 +44,19 @@ echo "已生成 gui/dist/mc-motd-gui.jar"
 # --fat：把 JavaFX 的类和原生库一起打进来，双击 jar 就能开（不用 --module-path）。
 # 只对本机平台有效，所以不作为发布资产。
 if [ "${1:-}" = "--fat" ]; then
+    # 便携 jar 要跨平台：缺别的平台 JavaFX 时先补齐（linux + win + mac arm64）
+    JAVAFX_VERSION="${JAVAFX_VERSION:-21.0.7}"
+    need=0
+    for c in linux win mac-aarch64; do
+        [ -f ".javafx/all/javafx-base-$JAVAFX_VERSION-$c.jar" ] || need=1
+    done
+    if [ "$need" = 1 ]; then
+        bash ./fetch-javafx.sh --all
+    fi
     fat_dir=$(mktemp -d)
     trap 'rm -rf "$fat_dir"' EXIT
 
-    for lib in "$JAVAFX_LIB"/javafx-*.jar; do
+    for lib in "$JAVAFX_LIB"/javafx-*.jar .javafx/all/javafx-*.jar; do
         case "$lib" in
             *-linux.jar|*-mac.jar|*-win.jar|*-linux-aarch64.jar|*-mac-aarch64.jar|*-win-x86.jar) ;;
             *) continue ;;
