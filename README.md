@@ -111,7 +111,8 @@ npm i -g mc-motd && motd play.cubecraft.net   # 全局安装，直接 motd
 
 ```bash
 bun motd.js play.cubecraft.net   # 或者 bunx mc-motd
-bun test                         # 同一套测试，32 个全过
+bun motd.js --web                # 网页版同样能跑（静态资源与 /api/ping 已验证）
+bun test                         # 同一套测试，33 个全过
 ```
 
 桌面版从 [Releases](https://github.com/must-be-the-Airconditi/mc-motd/releases) 下载对应安装包（自带运行时），

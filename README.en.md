@@ -112,7 +112,8 @@ You can also run the exact same code with [Bun](https://bun.sh) — no changes n
 
 ```bash
 bun motd.js play.cubecraft.net   # or bunx mc-motd
-bun test                         # same suite, all 32 tests pass
+bun motd.js --web                # the web UI runs on Bun too (static files and /api/ping verified)
+bun test                         # same suite, all 33 tests pass
 ```
 
 Grab the installer for your platform from [Releases](https://github.com/must-be-the-Airconditi/mc-motd/releases) (a runtime is bundled), or use the `portable.zip` / universal jar (needs Java 17+ and JavaFX 21):
