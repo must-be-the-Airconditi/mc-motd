@@ -52,7 +52,9 @@ final class April {
         List<Body> bodies = new ArrayList<>();
         Random rnd = new Random();
         for (String sel : SELECTORS) {
+            if (bodies.size() >= 26) break;
             for (Node n : root.lookupAll(sel)) {
+                if (bodies.size() >= 26) break;
                 if (!n.isVisible() || bodies.stream().anyMatch(b -> b.node == n)) continue;
                 javafx.geometry.Bounds b = n.getLayoutBounds();
                 if (b.getWidth() < 8 || b.getHeight() < 8) continue;
@@ -88,6 +90,7 @@ final class April {
         double vh = root.getLayoutBounds().getHeight();
         for (Body b : bodies) {
             if (b.dragging) continue;
+            if (b.asleep) continue;
             b.vy += 1100 * dt;
             b.y += b.vy * dt;
             b.x += b.vx * dt;
@@ -102,6 +105,7 @@ final class April {
             if (b.y < 0) { b.y = 0; if (b.vy < 0) b.vy = -b.vy * 0.3; }
             b.rot += b.vr * dt;
             b.vr *= 0.99;
+            if (b.y + b.h > vh - 1 && Math.abs(b.vy) < 30 && Math.abs(b.vx) < 2) b.asleep = true;
             if (b.y + b.h > vh - 1 && Math.abs(b.vy) < 30) {
                 b.vr *= 0.9;
                 b.rot += (0 - b.rot) * 0.12;
@@ -115,9 +119,11 @@ final class April {
 
     private static void collide(Body a, Body b) {
         if (a.dragging || b.dragging) return;
+        if (a.x + a.w < b.x || b.x + b.w < a.x) return;
         double ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
         double oy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
         if (ox <= 0 || oy <= 0) return;
+        a.asleep = false; b.asleep = false;
         if (ox < oy) {
             double dir = (a.x + a.w / 2 < b.x + b.w / 2) ? -1 : 1;
             a.x += dir * ox / 2; b.x -= dir * ox / 2;
@@ -168,6 +174,7 @@ final class April {
         double x, y, w, h, vx, vy, rot, vr;
         final double x0, y0, tx0, ty0;
         boolean dragging;
+        boolean asleep;
 
         Body(Node node) {
             this.node = node;

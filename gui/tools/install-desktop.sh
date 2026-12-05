@@ -77,7 +77,7 @@ if [ ! -f "\$JAR" ]; then
     echo "mc-motd: missing \$JAR" >&2
     exit 1
 fi
-exec "\$JAVA" -jar "\$JAR" "\$@"
+exec "\$JAVA" -XX:TieredStopAtLevel=1 -XX:+UseSerialGC -Xmx256m -jar "\$JAR" "\$@"
 LAUNCH
 chmod +x "$LAUNCHER"
 
