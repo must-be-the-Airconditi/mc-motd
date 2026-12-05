@@ -28,7 +28,7 @@
 > requirements, reviewing and shipping. Features work, tests run and CI is green, but the implementation is not
 > elegant everywhere — feel free to open an issue if something looks odd.
 
-<a href="https://keepandroidopen.org/"><img src="assets/keep-android-open-en.svg" alt="Keep Android Open" width="720"></a>
+<a href="https://keepandroidopen.org/"><img src="assets/keep-android-open.png" alt="Android will become a locked-down platform in September 2026 — Keep Android Open" width="720"></a>
 
 
 ---
