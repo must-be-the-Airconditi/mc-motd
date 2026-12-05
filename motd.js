@@ -217,6 +217,7 @@ function parseArgs(argv) {
       case '--no-color': options.color = false; break;
       case '--color': options.color = true; break;
       case '--web': options.web = true; break;
+      case '--0401': options.april = true; break;
       default:
         if (arg.startsWith('-')) throw new Error(t('err.unknownOption', arg));
         options.addresses.push(arg);
@@ -446,6 +447,42 @@ async function pingOne(address, options) {
   return result;
 }
 
+/* 愚人节：让卡片里的字掉下去再落回来（隐藏选项 --0401） */
+async function aprilFall(lines) {
+  const plain = lines.map((l) => l.replace(ANSI_RE, ''));
+  const rows = Math.min(plain.length, process.stdout.rows - 2 || 24);
+  const cols = Math.min(displayWidth(plain[0] || ''), process.stdout.columns || 80);
+  const chars = [];
+  plain.slice(0, rows).forEach((line, y) => {
+    let x = 0;
+    for (const ch of line) {
+      const w = charWidth(ch);
+      if (w === 2) { if (x + 2 <= cols) chars.push({ ch, x, y, vx: 0, vy: 0, w }); x += 2; continue; }
+      if (x < cols) chars.push({ ch, x, y, vx: 0, vy: 0, w });
+      x += 1;
+    }
+  });
+  const floor = rows + 6;
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  process.stdout.write('\x1b[?25l');
+  for (let f = 0; f < 34; f += 1) {
+    const grid = Array.from({ length: floor + 1 }, () => Array(cols).fill(' '));
+    for (const c of chars) {
+      c.vy += 0.9;
+      c.y += c.vy;
+      c.x += c.vx;
+      if (c.y >= floor) { c.y = floor; c.vy = -c.vy * 0.42; c.vx *= 0.9; }
+      if (c.x < 0) { c.x = 0; c.vx = Math.abs(c.vx) * 0.5; }
+      if (c.x + c.w > cols) { c.x = cols - c.w; c.vx = -Math.abs(c.vx) * 0.5; }
+      const gy = Math.round(c.y), gx = Math.round(c.x);
+      if (grid[gy] && gx >= 0 && gx < cols) grid[gy][gx] = c.ch;
+    }
+    process.stdout.write(`\x1b[2J\x1b[H${grid.map((r) => r.join('').replace(/\s+$/, '')).join('\n')}`);
+    await sleep(42);
+  }
+  process.stdout.write('\x1b[?25h\x1b[2J\x1b[H');
+}
+
 async function runQuery(options) {
   const results = [];
   const failures = [];
@@ -458,7 +495,9 @@ async function runQuery(options) {
       if (!options.json) {
         const imageBlock = renderImageBlock(result, options);
         if (imageBlock) process.stdout.write(imageBlock);
-        process.stdout.write(`${options.addresses.length > 1 ? '\n' : ''}${renderResult(result, options)}\n`);
+        const card = renderResult(result, options);
+        process.stdout.write(`${options.addresses.length > 1 ? '\n' : ''}${card}\n`);
+        if (options.april && process.stdout.isTTY) await aprilFall(card.split('\n'));
       }
     } catch (err) {
       failures.push({ address, error: err.message });

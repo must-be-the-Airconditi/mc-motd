@@ -236,7 +236,7 @@ function startWeb(options = {}) {
     const lines = [
       '',
       `  \x1b[38;2;85;255;85m▌\x1b[0m ${t(lang, 'web.started')}`,
-      `  \x1b[2m➜\x1b[0m  http://${shownHost}:${port}`,
+      `  \x1b[2m➜\x1b[0m  http://${shownHost}:${port}${options.april ? '/?april=1' : ''}`,
     ];
     if (options.proxy) lines.push(`  \x1b[2m${t(lang, 'web.proxyLine', options.proxy)}\x1b[0m`);
     lines.push(`  \x1b[2m${t(lang, 'web.ctrlC')}\x1b[0m`, '');
