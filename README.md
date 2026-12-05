@@ -27,7 +27,11 @@
 > 这个项目是 **vibe-coding** 出来的：代码和文档大部分由 AI 生成，作者负责提需求、review 和发布。
 > 功能能跑、有测试、CI 全绿，但不保证实现精致；遇到奇怪的写法欢迎开 issue 吐槽。
 
-<a href="https://keepandroidopen.org/"><img src="assets/keep-android-open.png" alt="Android will become a locked-down platform in September 2026 — Keep Android Open" width="720"></a>
+<p align="center">
+  <a href="https://keepandroidopen.org">
+    <img src="assets/keep-android-open.svg" alt="Android will become a locked-down platform in September 2026 — keepandroidopen.org">
+  </a>
+</p>
 
 
 ---
