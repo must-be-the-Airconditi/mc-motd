@@ -153,6 +153,7 @@
     el.addEventListener('pointercancel', end);
   }
 
-  if (document.readyState === 'complete') setTimeout(start, 600);
-  else window.addEventListener('load', function () { setTimeout(start, 600); });
+  var delay = forced ? 0 : 600;
+  if (document.readyState === 'complete') setTimeout(start, delay);
+  else window.addEventListener('load', function () { setTimeout(start, delay); });
 })();
