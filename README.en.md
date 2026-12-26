@@ -256,11 +256,11 @@ Or use `gui/launcher/mc-motd` (`mc-motd.bat` on Windows), which picks up a `java
 
 For a double-clickable jar (like HMCL), `bash gui/build.sh --fat` writes `gui/dist/mc-motd-gui-fat.jar` with JavaFX and its native libraries bundled — double-click to run (Java 17+ required).
 
-See [gui/README.md](gui/README.md) for more.
+See [gui/README.en.md](gui/README.en.md) for more.
 
 ## Android
 
-`android/` is a native Kotlin client (Material 3, follows the system light/dark scheme, plus Catppuccin Mocha / Latte, bilingual, both Java and Bedrock servers). See [android/README.md](android/README.en.md) to build; the signed APK ships with the release as `mc-motd-android.apk`.
+`android/` is a native Kotlin client (Material 3, follows the system light/dark scheme, plus Catppuccin Mocha / Latte, bilingual, both Java and Bedrock servers). See [android/README.en.md](android/README.en.md) to build; the signed APK ships with the release as `mc-motd-android.apk`.
 
 ## Can't connect?
 
