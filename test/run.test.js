@@ -79,6 +79,11 @@ test('§r 重置样式', () => {
   assert.equal(motd.segments[1].bold, false);
 });
 
+test('stripFormatting 会完整移除传统和十六进制颜色码', () => {
+  const { stripFormatting } = require('../src/motd');
+  assert.equal(stripFormatting('§aHello §x§f§f§8§8§0§0World'), 'Hello World');
+});
+
 test('§x 十六进制颜色', () => {
   const motd = parseMOTD('§x§f§f§8§8§0§0橙色');
   assert.equal(motd.segments[0].color, '#ff8800');
