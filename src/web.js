@@ -112,7 +112,7 @@ function createWebServer(options = {}) {
     const allowLegacy = url.searchParams.get('legacy') !== '0';
     const edition = url.searchParams.get('edition') === 'bedrock' ? 'bedrock' : 'java';
 
-    const key = `${edition}|${address}|${timeout}|${proxy || ''}`;
+    const key = `${edition}|${address}|${timeout}|${proxy || ''}|${allowLegacy ? 'legacy' : 'no-legacy'}|${lang}`;
     const now = Date.now();
     const cached = cache.get(key);
     if (cached && now - cached.time < CACHE_TTL) {

@@ -12,7 +12,7 @@ line=${2:-'motd --b'}
 
 zmodload zsh/zpty 2>/dev/null || { print -u2 'zpty unavailable'; exit 3 }
 
-zpty z 'env TERM=xterm-256color zsh -f -i' || exit 3
+zpty z 'env TERM=xterm-256color LC_CTYPE=C.UTF-8 zsh -f -i' || exit 3
 
 zpty -w z "fpath=($root/completions \$fpath)"
 zpty -w z "zstyle ':completion:*' menu no"

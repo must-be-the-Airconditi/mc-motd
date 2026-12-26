@@ -166,7 +166,9 @@ function walk(node, style, segments) {
     if (Array.isArray(node.with)) {
       text += ` ${node.with.map((child) => toPlain([], child)).join(' ')}`;
     }
-  } else if (node.score && typeof node.score.value === 'string') text = node.score.value;
+  } else if (node.score && (typeof node.score.value === 'string' || typeof node.score.value === 'number')) {
+    text = String(node.score.value);
+  }
   else if (typeof node.selector === 'string') text = node.selector;
   else if (typeof node.keybind === 'string') text = node.keybind;
   else if (typeof node.insertion === 'string') text = '';
@@ -265,7 +267,9 @@ function toAnsi(segments, { color = true } = {}) {
 
 /** 去掉 § 颜色/格式码，用于玩家名等纯文本场景 */
 function stripFormatting(text) {
-  return String(text).replace(/\u00a7[0-9a-fk-orx]/gi, '');
+  return String(text)
+    .replace(/\u00a7x(?:\u00a7[0-9a-f]){6}/gi, '')
+    .replace(/\u00a7[0-9a-fk-orx]/gi, '');
 }
 
 function normalizeFavicon(favicon) {
