@@ -260,7 +260,7 @@ See [gui/README.md](gui/README.md) for more.
 
 ## Android
 
-`android/` is a native Kotlin client (Material 3, follows the system light/dark scheme, plus Catppuccin Mocha / Latte, bilingual, both Java and Bedrock servers). See [android/README.md](android/README.md) to build; the signed APK ships with the release as `mc-motd-android.apk`.
+`android/` is a native Kotlin client (Material 3, follows the system light/dark scheme, plus Catppuccin Mocha / Latte, bilingual, both Java and Bedrock servers). See [android/README.md](android/README.en.md) to build; the signed APK ships with the release as `mc-motd-android.apk`.
 
 ## Can't connect?
 
